@@ -1,0 +1,11 @@
+{
+  "name": "nag-termin-watcher",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node watch.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.48.2"
+  }
+}

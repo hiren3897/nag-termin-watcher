@@ -1,0 +1,56 @@
+name: watch
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check | dry-run | book
+        default: dry-run
+      test_slot:
+        description: 'dry-run only: any open slot, e.g. 2027-01-13 09:30'
+        default: ''
+
+permissions:
+  contents: read
+  actions: write # lets the job disable this workflow after a booking
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - id: watch
+        run: node watch.mjs
+        env:
+          MODE: ${{ inputs.mode || 'book' }}
+          TEST_SLOT: ${{ inputs.test_slot }}
+          WINDOW_START: '2026-12-07'
+          WINDOW_END: '2027-01-07'
+          FIRST_NAME: ${{ secrets.FIRST_NAME }}
+          LAST_NAME: ${{ secrets.LAST_NAME }}
+          EMAIL: ${{ secrets.EMAIL }}
+          PHONE: ${{ secrets.PHONE }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - if: steps.watch.outputs.booked == 'true'
+        run: gh workflow disable watch.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: '*.png'
+          if-no-files-found: ignore
