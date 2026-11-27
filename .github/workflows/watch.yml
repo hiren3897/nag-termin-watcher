@@ -1,8 +1,10 @@
 name: watch
 
 on:
+  # Main trigger: the Cloudflare Worker in worker/ checks every 5 min and starts this workflow
+  # only when a slot is free. This hourly run is a backup in case the Worker stops.
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       mode:

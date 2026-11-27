@@ -1,3 +1,5 @@
 node_modules/
 *.png
 .ntfy-topic
+.dev.vars
+.wrangler/
