@@ -2,7 +2,7 @@
 //
 // Env:
 //   WINDOW_START   first acceptable day, inclusive (YYYY-MM-DD)
-//   WINDOW_END     last acceptable day, exclusive (YYYY-MM-DD)
+//   WINDOW_END     first slot that is too late, exclusive (YYYY-MM-DD or YYYY-MM-DD HH:MM)
 //   MODE           check | dry-run | book
 //                  check   = only report slots in the window
 //                  dry-run = walk the booking UI, fill the form, do NOT click "Book appointment"
@@ -44,9 +44,9 @@ async function findSlots() {
   const slots = [];
   for (const month of monthsBetween(WINDOW_START, WINDOW_END)) {
     const { bookableDates } = await api('getBookableDates', { month });
-    for (const day of bookableDates.filter((d) => d >= WINDOW_START && d < WINDOW_END)) {
+    for (const day of bookableDates.filter((d) => d >= WINDOW_START && d <= WINDOW_END.slice(0, 10))) {
       const { bookableTimes } = await api('getBookableTimes', { day });
-      slots.push(...bookableTimes.map((t) => `${day} ${t}`));
+      slots.push(...bookableTimes.map((t) => `${day} ${t}`).filter((s) => s < WINDOW_END));
     }
   }
   return slots.sort();

@@ -31,9 +31,9 @@ async function findSlots(env) {
   const slots = [];
   for (const month of monthsBetween(env.WINDOW_START, env.WINDOW_END)) {
     const { bookableDates } = await api('getBookableDates', { month });
-    for (const day of bookableDates.filter((d) => d >= env.WINDOW_START && d < env.WINDOW_END)) {
+    for (const day of bookableDates.filter((d) => d >= env.WINDOW_START && d <= env.WINDOW_END.slice(0, 10))) {
       const { bookableTimes } = await api('getBookableTimes', { day });
-      slots.push(...bookableTimes.map((t) => `${day} ${t}`));
+      slots.push(...bookableTimes.map((t) => `${day} ${t}`).filter((s) => s < env.WINDOW_END));
     }
   }
   return slots.sort();

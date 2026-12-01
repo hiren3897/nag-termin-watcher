@@ -40,7 +40,7 @@ jobs:
           MODE: ${{ inputs.mode || 'book' }}
           TEST_SLOT: ${{ inputs.test_slot }}
           WINDOW_START: '2026-12-07'
-          WINDOW_END: '2027-01-07'
+          WINDOW_END: '2026-12-18 12:00'
           FIRST_NAME: ${{ secrets.FIRST_NAME }}
           LAST_NAME: ${{ secrets.LAST_NAME }}
           EMAIL: ${{ secrets.EMAIL }}
